@@ -1,0 +1,29 @@
+name: Go coding CI
+on:
+  push:
+    branches: ['training/**', 'master', 'main']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GOTOOLCHAIN: local
+      BASE: ${{ github.event.before }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Test changed problems
+        run: |
+          go version
+          make test BASE="$BASE"
+      - name: Benchmark changed problems
+        run: make bench BASE="$BASE"

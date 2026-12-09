@@ -1,2 +1,62 @@
 # LeetCode-Go
-My Golang solutions of LeetCode
+
+Go solutions and algorithm practice, organized by problem.
+
+## Reviewed problems
+
+| ID | Problem | Difficulty | Topics | Solutions | Notes |
+|---:|---|---|---|---:|---|
+| 1 | [Two Sum](1.Two.Sum/README.md) | Easy | Array, Hash Table | 3 | [EN](1.Two.Sum/docs/NOTES.md) · [中文](1.Two.Sum/docs/NOTES_CN.md) |
+
+Only reviewed problems receive topic labels to avoid exposing hints for upcoming exercises.
+
+## Historical problems (not yet revalidated)
+
+- [15.3Sum](15.3Sum/)
+- [18.4Sum](18.4Sum/)
+- [19.Remove.Nth.Node.From.End.of.List](19.Remove.Nth.Node.From.End.of.List/)
+- [24.Swap.Nodes.in.Pairs](24.Swap.Nodes.in.Pairs/)
+- [27.Remove.Element](27.Remove.Element/)
+- [59.Spiral.Matrix.II](59.Spiral.Matrix.II/)
+- [74.Search.a.2D.Matrix](74.Search.a.2D.Matrix/)
+- [77.Combinations](77.Combinations/)
+- [141.Linked.List.Cycle](141.Linked.List.Cycle/)
+- [142.Linked.List.Cycle.II](142.Linked.List.Cycle.II/)
+- [151.Reverse.Words.in.a.String](151.Reverse.Words.in.a.String/)
+- [160.Intersection.of.Two.Linked.Lists](160.Intersection.of.Two.Linked.Lists/)
+- [202.Happy.Number](202.Happy.Number/)
+- [203.Remove.Linked.List.Elements](203.Remove.Linked.List.Elements/)
+- [206.Reverse.Linked.List](206.Reverse.Linked.List/)
+- [209.Minimum.Size.Subarray.Sum](209.Minimum.Size.Subarray.Sum/)
+- [242.Valid.Anagram](242.Valid.Anagram/)
+- [344.Reverse.String](344.Reverse.String/)
+- [349.Intersection.of.Two.Arrays](349.Intersection.of.Two.Arrays/)
+- [383.Ransom.Note](383.Ransom.Note/)
+- [454.4Sum.II](454.4Sum.II/)
+- [541.Reverse.String.II](541.Reverse.String.II/)
+- [557.Reverse.Words.in.a.String.III](557.Reverse.Words.in.a.String.III/)
+- [704.Binary.Search](704.Binary.Search/)
+- [852.Peak.Index.in.a.Mountain.Array](852.Peak.Index.in.a.Mountain.Array/)
+- [974.Subarray.Sums.Divisible.by.K](974.Subarray.Sums.Divisible.by.K/)
+- [977.Squares.of.a.Sorted.Array](977.Squares.of.a.Sorted.Array/)
+- [1002.Find.Common.Characters](1002.Find.Common.Characters/)
+- [1281.Subtract.the.Product.and.Sum.of.Digits.of.an.Integer](1281.Subtract.the.Product.and.Sum.of.Digits.of.an.Integer/)
+- [2500.Delete.Greatest.Value.in.Each.Row](2500.Delete.Greatest.Value.in.Each.Row/)
+
+## Development
+
+- Each new or reviewed problem uses `solution1.go`, `solution2.go`, etc. with the original function signature; shared `solution_test.go` and optional `benchmark_test.go` live beside them.
+- Keep one default solution without a build constraint. Other solutions use `//go:build ignore`. Explicit file selection by Make compiles each version independently without rewriting source or exporting functions.
+- Technical notes belong in `docs/NOTES.md` and `docs/NOTES_CN.md`, with comparisons at the end.
+- This convention is applied incrementally; historical directories are not bulk-migrated.
+
+| Command | Purpose |
+|---|---|
+| `make test ID=1` | Test all versions of problem 1 |
+| `make test ID=1 V=2` | Test version 2 only |
+| `make bench ID=1` | Benchmark all versions |
+| `make test` / `make bench` | Changed problems vs upstream (fallback: HEAD), including untracked files |
+| `make test ID=all` | All prepared problems |
+| `make test BASE=<commit>` | Changed problems vs explicit base |
+
+Historical directories without the numbered solution and common test are skipped by batch commands. A clean synchronized tree can have no changed problems; use ID explicitly. Benchmarks run single-core, three repetitions by default; `BENCHTIME` and `COUNT` are configurable. Official judging remains optional and manual.
