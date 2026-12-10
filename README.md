@@ -10,6 +10,17 @@ Go solutions and algorithm practice, organized by problem.
 
 Only reviewed problems receive topic labels to avoid exposing hints for upcoming exercises.
 
+## Current exercises — Batch 001
+
+| ID | Problem | Difficulty |
+|---:|---|---|
+| 704 | [Binary Search](704.Binary.Search/README.md) | Easy |
+| 206 | [Reverse Linked List](206.Reverse.Linked.List/README.md) | Easy |
+| 3 | [Longest Substring Without Repeating Characters](3.Longest.Substring.Without.Repeating.Characters/README.md) | Medium |
+| 20 | [Valid Parentheses](20.Valid.Parentheses/README.md) | Easy |
+
+Exercise stubs intentionally fail until implemented. Topic labels and solution notes are added only after review.
+
 ## Historical problems (not yet revalidated)
 
 - [15.3Sum](15.3Sum/)
@@ -26,7 +37,6 @@ Only reviewed problems receive topic labels to avoid exposing hints for upcoming
 - [160.Intersection.of.Two.Linked.Lists](160.Intersection.of.Two.Linked.Lists/)
 - [202.Happy.Number](202.Happy.Number/)
 - [203.Remove.Linked.List.Elements](203.Remove.Linked.List.Elements/)
-- [206.Reverse.Linked.List](206.Reverse.Linked.List/)
 - [209.Minimum.Size.Subarray.Sum](209.Minimum.Size.Subarray.Sum/)
 - [242.Valid.Anagram](242.Valid.Anagram/)
 - [344.Reverse.String](344.Reverse.String/)
@@ -35,7 +45,6 @@ Only reviewed problems receive topic labels to avoid exposing hints for upcoming
 - [454.4Sum.II](454.4Sum.II/)
 - [541.Reverse.String.II](541.Reverse.String.II/)
 - [557.Reverse.Words.in.a.String.III](557.Reverse.Words.in.a.String.III/)
-- [704.Binary.Search](704.Binary.Search/)
 - [852.Peak.Index.in.a.Mountain.Array](852.Peak.Index.in.a.Mountain.Array/)
 - [974.Subarray.Sums.Divisible.by.K](974.Subarray.Sums.Divisible.by.K/)
 - [977.Squares.of.a.Sorted.Array](977.Squares.of.a.Sorted.Array/)

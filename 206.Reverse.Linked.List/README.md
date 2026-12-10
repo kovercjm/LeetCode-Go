@@ -1,35 +1,18 @@
 # 206. Reverse Linked List
 
-Given the `head` of a singly linked list, reverse the list, and return *the reversed list*.
+[LeetCode](https://leetcode.com/problems/reverse-linked-list/) · Easy
 
-Example 1:
+Given the head of a singly linked list, reverse the list and return the new head.
 
-![img_a.png](img_a.png)
+## Examples
 
-```
-Input: head = [1,2,3,4,5]
-Output: [5,4,3,2,1]
-```
+- [1,2,3,4,5] → [5,4,3,2,1]
+- [1,2] → [2,1]
+- [] → []
 
-Example 2:
+## Constraints
 
-![img_b.png](img_b.png)
+- Number of nodes: 0 to 5,000
+- -5,000 ≤ Node.Val ≤ 5,000
 
-```
-Input: head = [1,2]
-Output: [2,1]
-```
-
-Example 3:
-
-```
-Input: head = []
-Output: []
-```
-
-**Constraints**:
-
-- The number of nodes in the list is the range `[0, 5000]`.
-- `-5000 <= Node.val <= 5000`
-
-**Follow up**: A linked list can be reversed either iteratively or recursively. Could you implement both?
+The shared ListNode type is provided. Do not change the function signature.
