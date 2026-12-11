@@ -1,27 +1,15 @@
 # 242. Valid Anagram
 
-Given two strings `s` and `t`, return `true` if `t` is an anagram of `s`, and `false` otherwise.
+[LeetCode](https://leetcode.com/problems/valid-anagram/) · Easy
 
-An **Anagram** is a word or phrase formed by rearranging the letters of a different word or phrase, typically using all the original letters exactly once.
+Given two strings s and t, return true if t is an anagram of s, and false otherwise. An anagram uses exactly the same characters with the same multiplicities, in any order.
 
-Example 1:
+## Examples
 
-```
-Input: s = "anagram", t = "nagaram"
-Output: true
-```
+- s = "anagram", t = "nagaram" → true
+- s = "rat", t = "car" → false
 
-Example 2:
+## Constraints
 
-```
-Input: s = "rat", t = "car"
-Output: false
-```
-
-Constraints:
-
-- `1 <= s.length, t.length <= 5 * 104`
-- `s` and `t` consist of lowercase English letters.
-
-
-**Follow up**: What if the inputs contain Unicode characters? How would you adapt your solution to such a case?
+- 1 ≤ len(s), len(t) ≤ 50,000
+- Both strings consist of lowercase English letters.

@@ -6,7 +6,38 @@ BASE ?= $(shell git rev-parse --verify '@{upstream}' 2>/dev/null || git rev-pars
 BENCHTIME ?= 100ms
 COUNT ?= 3
 
-.PHONY: test bench
+
+# Optional positional arguments: make test 206 2 (or ID=206 V=2).
+ifneq ($(filter test bench new,$(firstword $(MAKECMDGOALS))),)
+args := $(wordlist 2,3,$(MAKECMDGOALS))
+ifneq ($(word 4,$(MAKECMDGOALS)),)
+$(error Too many arguments)
+endif
+ifneq ($(args),)
+ifneq ($(filter test bench new,$(args)),)
+$(error Run one command at a time)
+endif
+ifneq ($(ID),)
+ifneq ($(ID),$(word 1,$(args)))
+$(error Conflicting problem IDs)
+endif
+endif
+override ID := $(word 1,$(args))
+ifneq ($(word 2,$(args)),)
+ifneq ($(V),)
+ifneq ($(V),$(word 2,$(args)))
+$(error Conflicting versions)
+endif
+endif
+override V := $(word 2,$(args))
+endif
+.PHONY: $(args)
+$(args):
+	@:
+endif
+endif
+
+.PHONY: test bench new
 
 test bench:
 	@set -eu; \
@@ -37,10 +68,38 @@ test bench:
 	    [[ -z "$$version" || "$$name" == "solution$$version.go" ]] || continue; \
 	    count=$$((count+1)); \
 	    echo "=== $$mode: $$dir/$$name ==="; \
-	    if ! (cd "$$dir"; files=("$$name" solution_test.go); [[ ! -f benchmark_test.go ]] || files+=(benchmark_test.go); \
+	    if [[ "${SKIP_STUBS:-0}" == 1 ]] && awk '/^func /{f=1;next} f && /^}/{f=0;next} f && NF{n++;if ($0 ~ /^[[:space:]]*panic\("not implemented"\)[[:space:]]*$/)p++} END{exit !(n==1 && p==1)}' "$src"; then \
+	      echo "Pending scaffold (compile only): $dir/$name"; \
+	      (cd "$dir"; go test -run '^$' "$name" solution_test.go) || failed=1; continue; \
+	    fi; \
+	    if ! (cd "$dir"; files=("$name" solution_test.go); [[ ! -f benchmark_test.go ]] || files+=(benchmark_test.go); \
 	      if [[ "$$mode" == test ]]; then go test -count=1 -v "$${files[@]}"; \
 	      else GOMAXPROCS=1 go test -run '^$$' -bench . -benchmem -cpu=1 -benchtime='$(BENCHTIME)' -count='$(COUNT)' "$${files[@]}"; fi); then failed=1; fi; \
 	  done; \
 	done <<< "$$dirs"; \
 	if [[ "$$count" == 0 && -n "$$version" ]]; then echo "No such solution version: $$version" >&2; failed=1; fi; \
 	echo "$$mode: $$count version(s) processed"; exit "$$failed"
+
+new:
+	@set -eu; \
+	id='$(ID)'; \
+	[[ "$$id" =~ ^[0-9]+$$ && -z '$(V)' ]] || { echo 'Usage: make new 206 (or ID=206)' >&2; exit 2; }; \
+	dirs=("$$id".*); \
+	[[ $${#dirs[@]} == 1 && -d "$${dirs[0]}" ]] || { echo 'Unknown or ambiguous problem ID' >&2; exit 2; }; \
+	cd "$${dirs[0]}"; \
+	max=0; active=0; source=""; \
+	for file in solution[0-9]*.go; do \
+	  [[ "$$file" =~ ^solution([1-9][0-9]*)\.go$$ && -f "$$file" ]] || continue; \
+	  n=$${BASH_REMATCH[1]}; \
+	  if (( n > max )); then max=$$n; fi; \
+	  if ! grep -qx '//go:build ignore' "$$file"; then active=$$((active+1)); source="$$file"; fi; \
+	done; \
+	[[ "$$active" == 1 && "$$source" == "solution$$max.go" && -f solution_test.go ]] || { echo 'Expected exactly one active, latest solution and shared tests' >&2; exit 2; }; \
+	if grep -q '^//go:build ' "$$source"; then echo 'Unexpected build constraint' >&2; exit 2; fi; \
+	dest="solution$$((max+1)).go"; \
+	[[ ! -e "$$dest" ]] || { echo 'Destination exists' >&2; exit 2; }; \
+	tmp=$$(mktemp .solution.XXXXXX); trap 'rm -f "$$tmp"' EXIT; \
+	{ printf '//go:build ignore\n\n'; cat "$$source"; } > "$$tmp"; \
+	( set -o noclobber; cat "$$source" > "$$dest" ); \
+	if ! cat "$$tmp" > "$$source"; then echo 'Could not update original build tag; inspect both files' >&2; exit 1; fi; \
+	echo "Created $$dest; preserved $$source with ignore build tag"
