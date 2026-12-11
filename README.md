@@ -67,13 +67,16 @@ Exercise stubs intentionally fail when tested locally until implemented. CI comp
 | Command | Purpose |
 |---|---|
 | `make new 206` | Copy latest solution into a new version, preserving the old implementation |
-| `make test 206 2` / `make bench 206 2` | Select problem and version positionally |
-| `make test 206` / `make bench 206` | Select a problem positionally |
-| `make test ID=1` | Test all versions of problem 1 |
-| `make test ID=1 V=2` | Test version 2 only |
+| `make test 206 2` | Test and benchmark version 2 |
+| `make bench 206 2` | Benchmark version 2 only |
+| `make test 206` | Test and benchmark all versions of problem 206 |
+| `make bench 206` | Benchmark all versions without unit tests |
+| `make test ID=1` | Test and benchmark all versions of problem 1 |
+| `make test ID=1 V=2` | Test and benchmark version 2 only |
 | `make bench ID=1` | Benchmark all versions |
-| `make test` / `make bench` | Changed problems vs upstream (fallback: HEAD), including untracked files |
+| `make test` | Test and benchmark changed problems vs upstream (fallback: HEAD), including untracked files |
+| `make bench` | Benchmark changed problems only |
 | `make test ID=all` | All prepared problems |
 | `make test BASE=<commit>` | Changed problems vs explicit base |
 
-Historical directories without the numbered solution and common test are skipped by batch commands. A clean synchronized tree can have no changed problems; use ID explicitly. Benchmarks run single-core, three repetitions by default; `BENCHTIME` and `COUNT` are configurable. Official judging remains optional and manual.
+Historical directories without the numbered solution and common test are skipped by batch commands. A clean synchronized tree can have no changed problems; use ID explicitly. The test command benchmarks each version only after its unit tests pass; failures remain failures and do not prevent other versions from being tested. Missing benchmark files are reported. Benchmarks run single-core, three repetitions by default; `BENCHTIME` and `COUNT` are configurable. Official judging remains optional and manual.

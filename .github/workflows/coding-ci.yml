@@ -22,9 +22,7 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Test changed problems
+      - name: Test and benchmark changed problems
         run: |
           go version
           make test BASE="$BASE"
-      - name: Benchmark changed problems
-        run: make bench BASE="$BASE"

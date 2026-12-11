@@ -70,11 +70,13 @@ test bench:
 	    echo "=== $$mode: $$dir/$$name ==="; \
 	    if [[ "$${SKIP_STUBS:-0}" == 1 ]] && awk '/^func /{f=1;next} f && /^}/{f=0;next} f && NF{n++;if ($$0 ~ /^[[:space:]]*panic\("not implemented"\)[[:space:]]*$$/)p++} END{exit !(n==1 && p==1)}' "$$src"; then \
 	      echo "Pending scaffold (compile only): $$dir/$$name"; \
-	      (cd "$$dir"; go test -run '^$$' "$$name" solution_test.go) || failed=1; continue; \
+	      (cd "$$dir"; files=("$$name" solution_test.go); [[ ! -f benchmark_test.go ]] || files+=(benchmark_test.go); go test -run '^$$' "$${files[@]}") || failed=1; continue; \
 	    fi; \
 	    if ! (cd "$$dir"; files=("$$name" solution_test.go); [[ ! -f benchmark_test.go ]] || files+=(benchmark_test.go); \
-	      if [[ "$$mode" == test ]]; then go test -count=1 -v "$${files[@]}"; \
-	      else GOMAXPROCS=1 go test -run '^$$' -bench . -benchmem -cpu=1 -benchtime='$(BENCHTIME)' -count='$(COUNT)' "$${files[@]}"; fi); then failed=1; fi; \
+	      if [[ "$$mode" == test ]]; then go test -count=1 -v "$${files[@]}" || exit 1; fi; \
+	      if [[ -f benchmark_test.go ]]; then \
+	        GOMAXPROCS=1 go test -run '^$$' -bench . -benchmem -cpu=1 -benchtime='$(BENCHTIME)' -count='$(COUNT)' "$${files[@]}"; \
+	      else echo "Skip benchmark: no benchmark_test.go"; fi); then failed=1; fi; \
 	  done; \
 	done <<< "$$dirs"; \
 	if [[ "$$count" == 0 && -n "$$version" ]]; then echo "No such solution version: $$version" >&2; failed=1; fi; \
