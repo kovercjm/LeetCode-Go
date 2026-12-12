@@ -54,33 +54,42 @@ test bench:
 	    dirs=$$(for d in [0-9]*.*; do [[ ! -d "$$d" ]] || printf '%s\n' "$$d"; done); \
 	  else dirs=$$(printf '%s\n' "$$changes" | awk -F/ '$$1 ~ /^[0-9]+\./ && NF > 1 {print $$1}' | sort -u); fi; \
 	fi; \
-	count=0; failed=0; \
+	count=0; failed=0; pending=0; ready_count=0; ready=(); \
 	while IFS= read -r dir; do \
 	  [[ -n "$$dir" && -d "$$dir" ]] || continue; \
 	  if [[ ! -f "$$dir/solution1.go" || ! -f "$$dir/solution_test.go" ]]; then \
 	    if [[ -n "$$id" && "$$id" != all ]]; then echo "Not prepared for versioned tests: $$dir" >&2; failed=1; fi; \
 	    continue; \
 	  fi; \
-	  if [[ "$$mode" == bench && ! -f "$$dir/benchmark_test.go" ]]; then echo "Skip benchmark: $$dir (no benchmark)"; continue; fi; \
 	  for src in "$$dir"/solution[0-9]*.go; do \
 	    name=$${src##*/}; \
 	    [[ "$$name" =~ ^solution[0-9]+\.go$$ ]] || continue; \
 	    [[ -z "$$version" || "$$name" == "solution$$version.go" ]] || continue; \
 	    count=$$((count+1)); \
-	    echo "=== $$mode: $$dir/$$name ==="; \
 	    if [[ "$${SKIP_STUBS:-0}" == 1 ]] && awk '/^func /{f=1;next} f && /^}/{f=0;next} f && NF{n++;if ($$0 ~ /^[[:space:]]*panic\("not implemented"\)[[:space:]]*$$/)p++} END{exit !(n==1 && p==1)}' "$$src"; then \
-	      echo "Pending scaffold (compile only): $$dir/$$name"; \
+	      echo "Pending scaffold (compile only): $$src"; \
+	      pending=$$((pending+1)); \
 	      (cd "$$dir"; files=("$$name" solution_test.go); [[ ! -f benchmark_test.go ]] || files+=(benchmark_test.go); go test -run '^$$' "$${files[@]}") || failed=1; continue; \
 	    fi; \
-	    if ! (cd "$$dir"; files=("$$name" solution_test.go); [[ ! -f benchmark_test.go ]] || files+=(benchmark_test.go); \
-	      if [[ "$$mode" == test ]]; then go test -count=1 -v "$${files[@]}" || exit 1; fi; \
-	      if [[ -f benchmark_test.go ]]; then \
-	        GOMAXPROCS=1 go test -run '^$$' -bench . -benchmem -cpu=1 -benchtime='$(BENCHTIME)' -count='$(COUNT)' "$${files[@]}"; \
-	      else echo "Skip benchmark: no benchmark_test.go"; fi); then failed=1; fi; \
+	    if [[ "$$mode" == test ]]; then \
+	      echo "=== test: $$src ==="; \
+	      if ! (cd "$$dir"; files=("$$name" solution_test.go); [[ ! -f benchmark_test.go ]] || files+=(benchmark_test.go); go test -count=1 -v "$${files[@]}"); then failed=1; continue; fi; \
+	    fi; \
+	    ready+=("$$src"); ready_count=$$((ready_count+1)); \
 	  done; \
 	done <<< "$$dirs"; \
 	if [[ "$$count" == 0 && -n "$$version" ]]; then echo "No such solution version: $$version" >&2; failed=1; fi; \
-	echo "$$mode: $$count version(s) processed"; exit "$$failed"
+	if [[ "$$failed" != 0 ]]; then echo 'Validation failed; skip all benchmarks' >&2; exit 1; fi; \
+	if [[ "$$mode" == test ]]; then echo "Tests passed; $$pending pending scaffold(s) excluded"; fi; \
+	if [[ "$$ready_count" -gt 0 ]]; then \
+	  for src in "$${ready[@]}"; do \
+	    dir=$${src%/*}; name=$${src##*/}; \
+	    if [[ ! -f "$$dir/benchmark_test.go" ]]; then echo "Skip benchmark: $$src (no benchmark)"; continue; fi; \
+	    echo "=== bench: $$src ==="; \
+	    (cd "$$dir"; GOMAXPROCS=1 go test -run '^$$' -bench . -benchmem -cpu=1 -benchtime='$(BENCHTIME)' -count='$(COUNT)' "$$name" solution_test.go benchmark_test.go) || failed=1; \
+	  done; \
+	fi; \
+	echo "$$mode: $$count version(s) processed ($$pending pending)"; exit "$$failed"
 
 new:
 	@set -eu; \
