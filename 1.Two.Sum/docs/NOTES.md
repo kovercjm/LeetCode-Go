@@ -37,26 +37,8 @@ All three submitted implementations passed 6 fixed examples and 32,485 exhaustiv
 
 ### Benchmark
 
-Measured on Linux amd64, AMD EPYC 9V74, Go 1.23.2, GOMAXPROCS=1, three repetitions, 100ms per benchmark; medians reported. The source functions are unchanged from commit c091a68. This is a separate environment, not the repository's Go 1.27.4 target. Arrays contain zeros except an adjacent 1 and 2 (target 3); the pair is at the beginning, middle or end. This is a synthetic workload with few distinct keys, not a general performance guarantee.
+The benchmark harness covers beginning, middle and end matches for lengths 100, 1,000 and 10,000. Inputs contain zeros except an adjacent 1 and 2 (target 3). This synthetic workload has few distinct keys and does not represent every distribution.
 
-| n | Position | V1 ns/op | V2 ns/op | V3 ns/op |
-|---:|---|---:|---:|---:|
-| 100 | first | 23.31 | 1,129 | 363 |
-| 100 | middle | 1,929 | 1,675 | 1,397 |
-| 100 | last | 2,577 | 2,118 | 2,324 |
-| 1,000 | first | 23.72 | 10,954 | 2,506 |
-| 1,000 | middle | 166,337 | 14,642 | 11,624 |
-| 1,000 | last | 270,199 | 21,106 | 19,912 |
-| 10,000 | first | 22.75 | 89,909 | 17,275 |
-| 10,000 | middle | 17,909,511 | 143,192 | 104,119 |
-| 10,000 | last | 23,773,479 | 210,031 | 185,577 |
+Historical numerical results were previously recorded here, but their raw execution logs could not be recovered during evidence reconciliation. They are retained in Git history and are not verified measurements for comparison. No new benchmark was executed in this reconciliation. B/op measures allocated bytes, not peak memory.
 
-| n | V1 B/op | V2 B/op | V3 B/op | V1 / V2 / V3 allocs/op |
-|---:|---:|---:|---:|---|
-| 100 | 16 | 2,728 | 2,728 | 1 / 3 / 3 |
-| 1,000 | 16 | 41,000 | 41,000 | 1 / 3 / 3 |
-| 10,000 | 16 | 319,528 | 319,528 | 1 / 3 / 3 |
-
-V3 is about 128x faster than V1 for the 10,000-element late-match case, at the cost of more allocation. V3 can stop earlier than V2; it is not guaranteed faster for every input. The brute-force version wins when the first pair matches. B/op measures allocated bytes, not peak memory.
-
-Reproduce with `make test ID=1` and `make bench ID=1`. Re-measure on the target toolchain before comparing across environments.
+Reproduce with `make test 1` or `make bench 1`.
